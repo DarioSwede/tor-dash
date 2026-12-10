@@ -21,6 +21,12 @@ export const MODULES = [
     path: "./command-center/module.js",
     css: "./command-center/module.css",
   },
+  // Kanban (2026-12-10): board over public.todos -- see that module's header.
+  {
+    id: "kanban",
+    path: "./kanban/module.js",
+    css: "./kanban/module.css",
+  },
   {
     id: "morning-brief",
     path: "./morning-brief/module.js",

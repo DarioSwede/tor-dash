@@ -96,6 +96,7 @@ async function openTodos(ctx) {
     .from("todos")
     .select("id, text, needs_claude, claude_status, created_at")
     .eq("done", false)
+    .not("status", "in", "(ide,forslag)")
     .order("created_at", { ascending: true })
     .limit(6);
   return error ? [] : (data || []);
