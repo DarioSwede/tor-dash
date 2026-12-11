@@ -1,0 +1,77 @@
+/* Möten -- scoped under .module-meetings. Light, like the rest of Tor Dash. */
+.module-meetings{ background:var(--bg); min-height:calc(100vh - 60px); color:var(--ink); font-family:var(--font-body); }
+.module-meetings *{ box-sizing:border-box; }
+.module-meetings .mt-root{ max-width:860px; margin:0 auto; padding:20px 16px 140px; }
+.module-meetings .mt-head{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+.module-meetings .mt-title{ font-family:var(--font-headline); font-weight:500; font-size:26px; margin:0; }
+.module-meetings .mt-sub{ margin-bottom:14px; }
+.module-meetings .mt-card{ background:#fff; border:1px solid var(--hairline); border-radius:12px; padding:16px; margin:12px 0; }
+.module-meetings .mt-h2{ font-size:16px; font-weight:600; margin:0 0 6px; }
+.module-meetings .mt-h3{ font-size:14px; font-weight:600; margin:16px 0 6px; }
+.module-meetings .mt-lead, .module-meetings .mt-text{ font-size:14px; line-height:1.5; margin:0 0 12px; }
+.module-meetings .mt-form{ display:flex; flex-direction:column; gap:12px; }
+.module-meetings .mt-field{ display:flex; flex-direction:column; gap:4px; }
+.module-meetings .mt-label{ font-size:12px; color:var(--ink-soft); font-weight:600; }
+.module-meetings .mt-hint{ font-size:12px; color:var(--ink-soft); margin:6px 0 0; }
+.module-meetings .mt-input{
+  font:inherit; font-size:16px; color:var(--ink); background:var(--wash);
+  border:1px solid var(--hairline); border-radius:8px; padding:9px 10px; width:100%;
+}
+.module-meetings .mt-input:focus{ outline:none; border-color:var(--clay); }
+.module-meetings textarea.mt-input{ resize:vertical; }
+.module-meetings .mt-protocol{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; line-height:1.5; }
+.module-meetings .mt-check{ display:flex; align-items:center; gap:8px; font-size:14px; }
+.module-meetings .mt-check input{ width:18px; height:18px; }
+.module-meetings .mt-go{ align-self:flex-start; }
+.module-meetings .mt-info{ font-size:13px; color:var(--ink-soft); background:var(--wash); border-radius:8px; padding:8px 10px; }
+.module-meetings .mt-info.mt-warn{ color:#7a5a00; background:#fff6dd; }
+.module-meetings .mt-error{ color:var(--status-danger); font-size:14px; margin-bottom:8px; }
+.module-meetings .mt-empty{ color:var(--ink-grey); font-size:14px; padding:6px 0; }
+.module-meetings .hidden{ display:none; }
+
+.module-meetings .mt-list{ display:flex; flex-direction:column; }
+.module-meetings .mt-row{
+  all:unset; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:12px 4px; border-top:1px solid var(--hairline); cursor:pointer;
+}
+.module-meetings .mt-row:first-child{ border-top:none; }
+.module-meetings .mt-row:hover .mt-row-title{ color:var(--clay); }
+.module-meetings .mt-row-title{ font-size:15px; font-weight:500; }
+.module-meetings .mt-row-meta{ font-size:12px; color:var(--ink-soft); }
+.module-meetings .mt-badge{ font-size:11px; font-weight:600; border-radius:999px; padding:3px 9px; white-space:nowrap; background:var(--wash); color:var(--ink-soft); }
+.module-meetings .mt-st-klar{ background:#e6f4ee; color:var(--status-ok); }
+.module-meetings .mt-st-transkriberar, .module-meetings .mt-st-sammanfattar{ background:#fff6dd; color:#7a5a00; }
+.module-meetings .mt-st-fel{ background:#fbe9e7; color:var(--status-danger); }
+
+.module-meetings .mt-back{ all:unset; cursor:pointer; color:var(--clay); font-size:14px; margin-bottom:8px; display:inline-block; }
+.module-meetings .mt-status{ font-size:15px; margin-bottom:10px; }
+.module-meetings .mt-bar{ height:8px; background:var(--wash); border-radius:999px; overflow:hidden; }
+.module-meetings .mt-bar-fill{ height:100%; width:0; background:var(--clay); transition:width .3s; }
+.module-meetings .mt-resume p{ font-size:14px; }
+.module-meetings .mt-resume .btn{ margin-top:10px; }
+
+.module-meetings .mt-tabs{ display:flex; gap:6px; overflow-x:auto; margin-top:8px; }
+.module-meetings .mt-tab{
+  flex:none; border:1px solid var(--hairline); background:#fff; color:var(--ink-soft);
+  border-radius:999px; padding:7px 14px; font:inherit; font-size:13px; cursor:pointer;
+}
+.module-meetings .mt-tab.active{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.module-meetings .mt-ul{ margin:0; padding-left:18px; font-size:14px; line-height:1.5; }
+.module-meetings .mt-actions li{ margin-bottom:6px; }
+.module-meetings .mt-act-what{ display:block; }
+.module-meetings .mt-act-meta{ display:block; font-size:12px; color:var(--ink-soft); }
+.module-meetings .mt-actions-bar{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:12px; }
+.module-meetings .mt-small{ padding:7px 14px; }
+.module-meetings .mt-link{ all:unset; cursor:pointer; color:var(--clay); font-size:13px; text-decoration:underline; }
+.module-meetings .mt-danger{ color:var(--status-danger); }
+.module-meetings .mt-foot{ display:flex; gap:20px; flex-wrap:wrap; margin-top:16px; }
+.module-meetings .mt-tr{ display:flex; gap:10px; padding:6px 0; border-top:1px solid var(--hairline); }
+.module-meetings .mt-tr:first-child{ border-top:none; }
+.module-meetings .mt-tr-time{ font-size:12px; color:var(--ink-soft); min-width:48px; padding-top:2px; font-variant-numeric:tabular-nums; }
+.module-meetings .mt-tr-text{ margin:0; font-size:14px; line-height:1.5; white-space:pre-wrap; }
+
+@media (max-width:700px){
+  .module-meetings .mt-root{ padding:12px 12px 140px; }
+  .module-meetings .mt-title{ font-size:22px; }
+  .module-meetings .mt-card{ padding:14px; }
+}
