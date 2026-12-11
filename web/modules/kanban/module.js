@@ -36,6 +36,14 @@ const LABELS = [
 const FIELDS = "id, text, done, done_at, status, label, due_date, notes, source, source_ref, parent_id, position, needs_claude, claude_status, claude_note, created_at, updated_at";
 const KLART_DAYS = 14;
 const FILTER_KEY = "tordash.kanban.filter";
+const THEME_KEY = "tordash.kanban.theme";
+const TAB_KEY = "tordash.kanban.tab";
+// Ljust → Mörkt → Följ systemet, cycled by the small button in the header.
+const THEMES = [
+  { id: "light", icon: "☀︎", title: "Ljust tema" },
+  { id: "dark", icon: "☾", title: "Mörkt tema" },
+  { id: "system", icon: "◐", title: "Följer systemets tema" },
+];
 
 function todayIso() {
   const d = new Date();
@@ -62,12 +70,12 @@ function fmtDue(iso) {
   return `${d} ${months[m - 1]}`;
 }
 
-function readFilter() {
-  try { return localStorage.getItem(FILTER_KEY) || "alla"; } catch { return "alla"; }
+function readPref(key, fallback) {
+  try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
 }
 
-function saveFilter(v) {
-  try { localStorage.setItem(FILTER_KEY, v); } catch { /* storage may be unavailable */ }
+function savePref(key, v) {
+  try { localStorage.setItem(key, v); } catch { /* storage may be unavailable */ }
 }
 
 // Guards against a superseded mount() writing into a board that is gone.
@@ -95,7 +103,10 @@ export default {
     current = myRun;
 
     let rows = [];
-    let filter = readFilter();
+    let filter = readPref(FILTER_KEY, "alla");
+    let theme = readPref(THEME_KEY, "system");
+    // Phone layout shows one column at a time; this is the one in view.
+    let tab = readPref(TAB_KEY, "att_gora");
     let showOldKlart = false;
     let dragId = null;
 
@@ -105,6 +116,33 @@ export default {
 
     const filters = el("div", "kb-filters");
     head.appendChild(filters);
+
+    const tools = el("div", "kb-tools");
+    const themeBtn = el("button", "kb-icon-btn kb-theme-btn");
+    themeBtn.type = "button";
+    // Only shown on phones (CSS); on desktop the form is always open.
+    const addToggle = el("button", "kb-icon-btn kb-add-toggle", "＋");
+    addToggle.type = "button";
+    addToggle.title = "Nytt kort";
+    addToggle.setAttribute("aria-label", "Nytt kort");
+    addToggle.setAttribute("aria-expanded", "false");
+    tools.append(addToggle, themeBtn);
+    head.appendChild(tools);
+
+    function applyTheme() {
+      root.dataset.kbTheme = theme;
+      const t = THEMES.find((x) => x.id === theme) || THEMES[2];
+      themeBtn.textContent = t.icon;
+      themeBtn.title = `${t.title} – tryck för att byta`;
+      themeBtn.setAttribute("aria-label", themeBtn.title);
+    }
+    themeBtn.addEventListener("click", () => {
+      const i = THEMES.findIndex((x) => x.id === theme);
+      theme = THEMES[(i + 1) % THEMES.length].id;
+      savePref(THEME_KEY, theme);
+      applyTheme();
+    });
+    applyTheme();
 
     const addForm = el("form", "kb-add");
     const addInput = document.createElement("input");
@@ -128,9 +166,23 @@ export default {
     addForm.append(addInput, addCol, addLabel, addBtn);
     head.appendChild(addForm);
 
+    addToggle.addEventListener("click", () => {
+      const open = !root.classList.contains("kb-add-open");
+      root.classList.toggle("kb-add-open", open);
+      addToggle.setAttribute("aria-expanded", String(open));
+      addToggle.textContent = open ? "×" : "＋";
+      if (open) {
+        // New card lands in the column you're looking at, when it can.
+        if ([...addCol.options].some((o) => o.value === tab)) addCol.value = tab;
+        addInput.focus();
+      }
+    });
+
     const status = el("div", "kb-status");
+    const tabs = el("div", "kb-tabs");
+    tabs.setAttribute("role", "tablist");
     const board = el("div", "kb-board");
-    root.append(head, status, board);
+    root.append(head, status, tabs, board);
     container.appendChild(root);
 
     function setStatus(msg) {
@@ -146,7 +198,7 @@ export default {
         b.setAttribute("aria-pressed", String(filter === f.id));
         b.addEventListener("click", () => {
           filter = f.id;
-          saveFilter(filter);
+          savePref(FILTER_KEY, filter);
           renderFilters();
           render();
         });
@@ -296,14 +348,34 @@ export default {
       return card;
     }
 
+    function renderTabs(shown) {
+      tabs.innerHTML = "";
+      shown.forEach(({ col, count }) => {
+        const b = el("button", `kb-tab${col.id === tab ? " active" : ""}${col.id === "forslag" ? " kb-tab-forslag" : ""}`);
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", String(col.id === tab));
+        b.append(el("span", "kb-tab-title", col.title), el("span", "kb-tab-count", String(count)));
+        b.addEventListener("click", () => {
+          tab = col.id;
+          savePref(TAB_KEY, tab);
+          render();
+        });
+        tabs.appendChild(b);
+      });
+      tabs.querySelector(".kb-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
     function render() {
       board.innerHTML = "";
-      COLUMNS.forEach((col) => {
-        const list = visibleRows(col.id);
+      const shown = COLUMNS.map((col) => ({ col, list: visibleRows(col.id) }))
         // Förslag only takes room when Claude has actually proposed something.
-        if (col.id === "forslag" && !list.length) return;
+        .filter(({ col, list }) => col.id !== "forslag" || list.length);
+      if (!shown.some(({ col }) => col.id === tab)) tab = "att_gora";
+      renderTabs(shown.map(({ col, list }) => ({ col, count: list.length })));
 
-        const colEl = el("section", `kb-col kb-col-${col.id}`);
+      shown.forEach(({ col, list }) => {
+        const colEl = el("section", `kb-col kb-col-${col.id}${col.id === tab ? " active" : ""}`);
         const h = el("div", "kb-col-head");
         h.appendChild(el("h2", "kb-col-title", col.title));
         h.appendChild(el("span", "kb-count", String(list.length)));

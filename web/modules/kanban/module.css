@@ -1,99 +1,232 @@
-/* Kanban -- shares tokens.css like every other module, scoped under
-   .module-kanban so nothing leaks. Columns scroll sideways with snap on
-   narrow screens; on wide screens they sit side by side. */
-.module-kanban{
+/* Kanban -- scoped under .module-kanban so nothing leaks.
+
+   Theme: .kb-root carries data-kb-theme = light | dark | system (button in
+   the header, saved per browser). Every colour below goes through the
+   --kb-* variables, so dark mode is just a second set of values. Only
+   Kanban has a dark mode for now; the rest of Tor Dash stays light.
+
+   Phones (<=700px): one column at a time, picked with the tab row; the
+   new-card form hides behind the ＋ button. */
+.module-kanban{ background:var(--bg); min-height:calc(100vh - 60px); }
+
+.module-kanban .kb-root{
+  --kb-bg:var(--bg);
+  --kb-wash:var(--wash);
   --kb-panel:#fff;
+  --kb-ink:var(--ink);
+  --kb-soft:var(--ink-soft);
+  --kb-faint:var(--ink-grey);
+  --kb-line:var(--hairline);
+  --kb-accent:var(--clay);
+  --kb-accent-hover:var(--clay-hover);
+  --kb-warn:var(--status-warn);
+  --kb-danger:var(--status-danger);
+  --kb-drop:#fff7f3;
+  --kb-forslag:#fffaf0;
+  --kb-shadow:0 1px 2px rgba(0,0,0,.04);
   --kb-idv:#3B6EA8;
   --kb-kod:#6B5BA8;
   --kb-privat:#2F8A6E;
-  background:var(--bg);
-  color:var(--ink);
-  min-height:calc(100vh - 60px);
+  color-scheme:light;
+  background:var(--kb-bg);
+  color:var(--kb-ink);
   font-family:var(--font-body);
+  min-height:calc(100vh - 60px);
+  padding:20px 16px 40px;
+  box-sizing:border-box;
 }
-.module-kanban .kb-root{ padding:20px 16px 40px; max-width:1800px; margin:0 auto; }
-.module-kanban .kb-head{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; margin-bottom:12px; }
+.module-kanban .kb-root *, .module-kanban .kb-root *::before, .module-kanban .kb-root *::after{ box-sizing:border-box; }
+
+/* Dark palette: warm near-black to sit with the dashboard's gate/header. */
+.module-kanban .kb-root[data-kb-theme="dark"]{
+  --kb-bg:#16150F;
+  --kb-wash:#1E1D17;
+  --kb-panel:#26251E;
+  --kb-ink:#E9E7DF;
+  --kb-soft:#A9A79C;
+  --kb-faint:#6E6C63;
+  --kb-line:#36352C;
+  --kb-accent:#E07A55;
+  --kb-accent-hover:#EB8D6B;
+  --kb-warn:#E3B341;
+  --kb-danger:#F0705F;
+  --kb-drop:#2E2219;
+  --kb-forslag:#2A2414;
+  --kb-shadow:0 1px 2px rgba(0,0,0,.4);
+  --kb-idv:#4F86C6;
+  --kb-kod:#8676C9;
+  --kb-privat:#3BA585;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  .module-kanban .kb-root[data-kb-theme="system"]{
+    --kb-bg:#16150F;
+    --kb-wash:#1E1D17;
+    --kb-panel:#26251E;
+    --kb-ink:#E9E7DF;
+    --kb-soft:#A9A79C;
+    --kb-faint:#6E6C63;
+    --kb-line:#36352C;
+    --kb-accent:#E07A55;
+    --kb-accent-hover:#EB8D6B;
+    --kb-warn:#E3B341;
+    --kb-danger:#F0705F;
+    --kb-drop:#2E2219;
+    --kb-forslag:#2A2414;
+    --kb-shadow:0 1px 2px rgba(0,0,0,.4);
+    --kb-idv:#4F86C6;
+    --kb-kod:#8676C9;
+    --kb-privat:#3BA585;
+    color-scheme:dark;
+  }
+}
+/* The page behind the board follows along, so no light strip shows. */
+.module-kanban:has(.kb-root[data-kb-theme="dark"]){ background:#16150F; }
+@media (prefers-color-scheme: dark){
+  .module-kanban:has(.kb-root[data-kb-theme="system"]){ background:#16150F; }
+}
+
+.module-kanban .kb-head{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; margin:0 auto 12px; max-width:1800px; }
 .module-kanban .kb-title{ font-family:var(--font-headline); font-weight:500; font-size:26px; margin:0; }
 .module-kanban .kb-filters{ display:flex; gap:6px; flex-wrap:wrap; }
 .module-kanban .kb-chip{
-  border:1px solid var(--hairline); background:var(--kb-panel); color:var(--ink-soft);
-  border-radius:999px; padding:4px 12px; font:inherit; font-size:13px; cursor:pointer;
+  border:1px solid var(--kb-line); background:var(--kb-panel); color:var(--kb-soft);
+  border-radius:999px; padding:5px 12px; font:inherit; font-size:13px; cursor:pointer;
 }
-.module-kanban .kb-chip.active{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
-.module-kanban .kb-add{ display:flex; gap:6px; flex:1 1 420px; flex-wrap:wrap; }
+.module-kanban .kb-chip.active{ background:var(--kb-ink); color:var(--kb-bg); border-color:var(--kb-ink); }
+.module-kanban .kb-tools{ display:flex; gap:6px; margin-left:auto; order:3; }
+.module-kanban .kb-icon-btn{
+  width:36px; height:36px; border-radius:999px; border:1px solid var(--kb-line);
+  background:var(--kb-panel); color:var(--kb-ink); font:inherit; font-size:17px; line-height:1;
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+}
+.module-kanban .kb-add-toggle{ display:none; background:var(--kb-accent); border-color:var(--kb-accent); color:#fff; font-size:20px; }
+.module-kanban .kb-add{ display:flex; gap:6px; flex:1 1 420px; flex-wrap:wrap; order:2; }
+.module-kanban .text-input{
+  font:inherit; font-size:14px; color:var(--kb-ink); background:var(--kb-panel);
+  border:1px solid var(--kb-line); border-radius:8px; padding:8px 10px;
+}
+.module-kanban .text-input:focus, .module-kanban .kb-select:focus{ outline:none; border-color:var(--kb-accent); }
 .module-kanban .kb-add-input{ flex:1 1 200px; min-width:0; }
 .module-kanban .kb-select{
-  font:inherit; font-size:13px; padding:6px 8px; border:1px solid var(--hairline);
-  border-radius:6px; background:var(--kb-panel); color:var(--ink);
+  font:inherit; font-size:13px; padding:7px 8px; border:1px solid var(--kb-line);
+  border-radius:8px; background:var(--kb-panel); color:var(--kb-ink);
 }
-.module-kanban .kb-status{ color:var(--status-danger); font-size:14px; margin:4px 0 10px; }
+.module-kanban .btn{ background:var(--kb-accent); border-color:var(--kb-accent); color:#fff; }
+.module-kanban .btn:hover{ background:var(--kb-accent-hover); border-color:var(--kb-accent-hover); }
+.module-kanban .kb-status{ color:var(--kb-danger); font-size:14px; margin:4px auto 10px; max-width:1800px; }
 .module-kanban .hidden{ display:none; }
+
+/* Tab row: phones only. */
+.module-kanban .kb-tabs{ display:none; }
 
 .module-kanban .kb-board{
   display:grid; grid-auto-flow:column; grid-auto-columns:minmax(260px, 1fr);
-  gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; align-items:start;
+  gap:12px; overflow-x:auto; padding-bottom:8px; align-items:start; max-width:1800px; margin:0 auto;
 }
 .module-kanban .kb-col{
-  scroll-snap-align:start; background:var(--wash); border:1px solid var(--hairline);
+  background:var(--kb-wash); border:1px solid var(--kb-line);
   border-radius:10px; padding:10px; min-height:120px; transition:border-color .15s, background .15s;
 }
-.module-kanban .kb-col.drop{ border-color:var(--clay); background:#fff7f3; }
-.module-kanban .kb-col-forslag{ border-color:var(--status-warn); background:#fffaf0; }
+.module-kanban .kb-col.drop{ border-color:var(--kb-accent); background:var(--kb-drop); }
+.module-kanban .kb-col-forslag{ border-color:var(--kb-warn); background:var(--kb-forslag); }
 .module-kanban .kb-col-ide{ border-style:dashed; }
 .module-kanban .kb-col-head{ display:flex; align-items:baseline; justify-content:space-between; }
 .module-kanban .kb-col-title{ font-size:14px; font-weight:600; margin:0; letter-spacing:.02em; }
-.module-kanban .kb-count{ font-size:12px; color:var(--ink-soft); }
-.module-kanban .kb-hint{ font-size:12px; color:var(--ink-soft); margin:2px 0 6px; }
+.module-kanban .kb-count{ font-size:12px; color:var(--kb-soft); }
+.module-kanban .kb-hint{ font-size:12px; color:var(--kb-soft); margin:2px 0 6px; }
 .module-kanban .kb-col-body{ display:flex; flex-direction:column; gap:8px; margin-top:8px; }
-.module-kanban .kb-empty{ font-size:13px; color:var(--ink-grey); padding:8px 2px; }
+.module-kanban .kb-empty{ font-size:13px; color:var(--kb-faint); padding:8px 2px; }
 
 .module-kanban .kb-card{
-  background:var(--kb-panel); border:1px solid var(--hairline); border-radius:8px;
-  padding:8px 10px; box-shadow:0 1px 2px rgba(0,0,0,.04); cursor:grab;
+  background:var(--kb-panel); border:1px solid var(--kb-line); border-radius:8px;
+  padding:8px 10px; box-shadow:var(--kb-shadow); cursor:grab;
 }
 .module-kanban .kb-card.dragging{ opacity:.4; }
-.module-kanban .kb-card-done .kb-text{ color:var(--ink-soft); text-decoration:line-through; }
+.module-kanban .kb-card-done .kb-text{ color:var(--kb-soft); text-decoration:line-through; }
 .module-kanban .kb-meta{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:4px; font-size:11px; }
 .module-kanban .kb-tag{ color:#fff; border-radius:4px; padding:1px 6px; font-weight:600; }
-.module-kanban .kb-chip.kb-label-idv.active, .module-kanban .kb-tag.kb-label-idv{ background:var(--kb-idv); border-color:var(--kb-idv); }
-.module-kanban .kb-chip.kb-label-kod.active, .module-kanban .kb-tag.kb-label-kod{ background:var(--kb-kod); border-color:var(--kb-kod); }
-.module-kanban .kb-chip.kb-label-privat.active, .module-kanban .kb-tag.kb-label-privat{ background:var(--kb-privat); border-color:var(--kb-privat); }
-.module-kanban .kb-src{ color:var(--ink-soft); }
-.module-kanban .kb-due{ color:var(--ink-soft); }
-.module-kanban .kb-due.soon{ color:var(--status-warn); font-weight:600; }
-.module-kanban .kb-due.overdue{ color:var(--status-danger); font-weight:600; }
+.module-kanban .kb-chip.kb-label-idv.active, .module-kanban .kb-tag.kb-label-idv{ background:var(--kb-idv); border-color:var(--kb-idv); color:#fff; }
+.module-kanban .kb-chip.kb-label-kod.active, .module-kanban .kb-tag.kb-label-kod{ background:var(--kb-kod); border-color:var(--kb-kod); color:#fff; }
+.module-kanban .kb-chip.kb-label-privat.active, .module-kanban .kb-tag.kb-label-privat{ background:var(--kb-privat); border-color:var(--kb-privat); color:#fff; }
+.module-kanban .kb-src{ color:var(--kb-soft); }
+.module-kanban .kb-due{ color:var(--kb-soft); }
+.module-kanban .kb-due.soon{ color:var(--kb-warn); font-weight:600; }
+.module-kanban .kb-due.overdue{ color:var(--kb-danger); font-weight:600; }
 .module-kanban .kb-text{
-  all:unset; display:block; font-size:14px; line-height:1.35; cursor:pointer; overflow-wrap:anywhere;
+  all:unset; display:block; font-size:14px; line-height:1.35; cursor:pointer; overflow-wrap:anywhere; color:var(--kb-ink);
 }
-.module-kanban .kb-text:focus-visible{ outline:2px solid var(--clay); outline-offset:2px; }
-.module-kanban .kb-parent, .module-kanban .kb-notes{ font-size:12px; color:var(--ink-soft); margin-top:4px; white-space:pre-wrap; }
-.module-kanban .kb-claude{ font-size:12px; margin-top:6px; padding:4px 6px; background:var(--wash); border-radius:4px; }
-.module-kanban .kb-claude.pending{ color:var(--ink-soft); font-style:italic; }
+.module-kanban .kb-text:focus-visible{ outline:2px solid var(--kb-accent); outline-offset:2px; }
+.module-kanban .kb-parent, .module-kanban .kb-notes{ font-size:12px; color:var(--kb-soft); margin-top:4px; white-space:pre-wrap; }
+.module-kanban .kb-claude{ font-size:12px; margin-top:6px; padding:4px 6px; background:var(--kb-wash); border-radius:4px; }
+.module-kanban .kb-claude.pending{ color:var(--kb-soft); font-style:italic; }
 .module-kanban .kb-actions{ display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap; }
-.module-kanban .kb-move{ padding:3px 6px; font-size:12px; }
-.module-kanban .kb-small{ padding:4px 10px; font-size:13px; }
+.module-kanban .kb-move{ padding:4px 6px; font-size:12px; }
+.module-kanban .kb-small{ padding:5px 12px; font-size:13px; }
 .module-kanban .kb-bot{
-  border:1px solid var(--hairline); background:var(--kb-panel); border-radius:6px;
-  font:inherit; font-size:12px; padding:3px 8px; cursor:pointer;
+  border:1px solid var(--kb-line); background:var(--kb-panel); color:var(--kb-ink); border-radius:6px;
+  font:inherit; font-size:12px; padding:4px 8px; cursor:pointer;
 }
-.module-kanban .kb-link{
-  all:unset; font-size:12px; color:var(--clay); cursor:pointer; text-decoration:underline;
-}
-.module-kanban .kb-danger{ color:var(--status-danger); margin-right:auto; }
+.module-kanban .kb-link{ all:unset; font-size:12px; color:var(--kb-accent); cursor:pointer; text-decoration:underline; }
+.module-kanban .kb-danger{ color:var(--kb-danger); margin-right:auto; }
 .module-kanban .kb-older{ display:block; margin-top:8px; }
 
 .module-kanban .kb-dialog{
-  border:1px solid var(--hairline); border-radius:12px; padding:0; width:min(480px, 92vw);
-  background:var(--bg); color:var(--ink);
+  border:1px solid var(--kb-line); border-radius:12px; padding:0; width:min(480px, 92vw);
+  background:var(--kb-bg); color:var(--kb-ink);
 }
-.module-kanban .kb-dialog::backdrop{ background:rgba(20,20,18,.35); }
+.module-kanban .kb-dialog::backdrop{ background:rgba(10,10,8,.5); }
 .module-kanban .kb-edit{ display:flex; flex-direction:column; gap:10px; padding:16px; }
 .module-kanban .kb-field{ display:flex; flex-direction:column; gap:4px; }
-.module-kanban .kb-field-label{ font-size:12px; color:var(--ink-soft); }
-.module-kanban .kb-edit textarea{ resize:vertical; font:inherit; }
+.module-kanban .kb-field-label{ font-size:12px; color:var(--kb-soft); }
+.module-kanban .kb-edit textarea{ resize:vertical; }
 .module-kanban .kb-edit-bar{ display:flex; align-items:center; gap:12px; margin-top:4px; }
 
 @media (max-width:700px){
-  .module-kanban .kb-board{ grid-auto-columns:85vw; }
-  .module-kanban .kb-root{ padding:14px 10px 40px; }
+  .module-kanban .kb-root{ padding:12px 12px 140px; }
+  .module-kanban .kb-head{ gap:10px; margin-bottom:10px; }
+  .module-kanban .kb-title{ font-size:22px; }
+  .module-kanban .kb-tools{ order:1; }
+  .module-kanban .kb-filters{ order:2; width:100%; }
+  .module-kanban .kb-chip{ flex:1; padding:7px 0; text-align:center; }
+  .module-kanban .kb-add-toggle{ display:inline-flex; }
+  .module-kanban .kb-add{ display:none; order:3; flex-basis:100%; }
+  .module-kanban .kb-root.kb-add-open .kb-add{ display:flex; }
+  .module-kanban .kb-add-input{ flex-basis:100%; font-size:16px; } /* 16px stops iOS zooming in on focus */
+  .module-kanban .kb-add .kb-select{ flex:1; font-size:14px; }
+
+  .module-kanban .kb-tabs{
+    display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;
+    margin:0 -12px 10px; padding:0 12px;
+  }
+  .module-kanban .kb-tabs::-webkit-scrollbar{ display:none; }
+  .module-kanban .kb-tab{
+    flex:none; display:inline-flex; align-items:center; gap:6px;
+    border:1px solid var(--kb-line); background:var(--kb-panel); color:var(--kb-soft);
+    border-radius:999px; padding:7px 12px; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap;
+  }
+  .module-kanban .kb-tab-count{
+    font-size:11px; min-width:18px; padding:1px 5px; border-radius:999px;
+    background:var(--kb-wash); color:var(--kb-soft); text-align:center;
+  }
+  .module-kanban .kb-tab.active{ background:var(--kb-ink); color:var(--kb-bg); border-color:var(--kb-ink); }
+  .module-kanban .kb-tab.active .kb-tab-count{ background:var(--kb-bg); color:var(--kb-ink); }
+  .module-kanban .kb-tab-forslag:not(.active){ border-color:var(--kb-warn); color:var(--kb-ink); }
+  .module-kanban .kb-tab-forslag .kb-tab-count{ background:var(--kb-warn); color:#1a1a1a; }
+
+  .module-kanban .kb-board{ display:block; overflow:visible; }
+  .module-kanban .kb-col{ display:none; border:none; background:none; padding:0; min-height:0; }
+  .module-kanban .kb-col.active{ display:block; }
+  .module-kanban .kb-col-head{ display:none; } /* the tab already says which column this is */
+  .module-kanban .kb-hint{ margin:0 0 4px; }
+  .module-kanban .kb-col-body{ margin-top:4px; gap:10px; }
+  .module-kanban .kb-card{ padding:12px; cursor:default; }
+  .module-kanban .kb-text{ font-size:15px; }
+  .module-kanban .kb-move{ padding:6px 8px; font-size:14px; }
+
+  /* The shared right-edge Log/nav tab sits mid-screen, right on top of the
+     cards. On this page, on phones only, it moves down to the bottom
+     corner instead. Scoped with :has() so no other module is affected. */
+  body:has(.module-kanban) #nav-edge-tabs{ top:auto; bottom:96px; transform:none; }
+  body:has(.module-kanban) #nav-edge-tabs .edge-tab{ min-height:64px; padding:12px 8px; font-size:12px; }
 }
