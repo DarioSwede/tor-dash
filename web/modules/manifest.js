@@ -27,6 +27,12 @@ export const MODULES = [
     path: "./kanban/module.js",
     css: "./kanban/module.css",
   },
+  // Möten (2026-12-11): meeting transcripts, summaries and draft protocols.
+  {
+    id: "meetings",
+    path: "./meetings/module.js",
+    css: "./meetings/module.css",
+  },
   {
     id: "morning-brief",
     path: "./morning-brief/module.js",
