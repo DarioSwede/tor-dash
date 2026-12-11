@@ -59,6 +59,9 @@ export async function mountTodoPanel(container, ctx) {
     const { data, error } = await supabase
       .from("todos")
       .select("id, text, done, done_at, needs_claude, claude_status, claude_note, created_at, updated_at")
+      // Idéer och Claudes ej godkända förslag hör hemma på Kanban-tavlan,
+      // inte i den här listan (se supabase/migrations/0022_kanban.sql).
+      .not("status", "in", "(ide,forslag)")
       .order("created_at", { ascending: true });
 
     if (error) {
